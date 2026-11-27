@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101d35">
+<title>نبض نينوى</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f8;color:#17243b;font-family:Tahoma,Arial}
+header{background:#101d35;color:white;padding:24px 16px}
+.logo{font-size:30px;font-weight:bold}
+.logo span{color:#ed394b}
+header p{color:#ddd}
+.breaking{background:#ed394b;color:white;padding:13px;font-weight:bold}
+nav{display:flex;gap:8px;overflow:auto;background:white;padding:12px}
+nav button{border:0;padding:11px 15px;border-radius:20px;white-space:nowrap}
+nav button.active{background:#ed394b;color:white}
+main{padding:16px;max-width:800px;margin:auto}
+.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;font-size:16px}
+.hero{background:#172c4c;color:white;padding:24px;border-radius:14px;margin:18px 0}
+.hero h2{line-height:1.7}
+.card{background:white;padding:17px;border-radius:13px;margin:14px 0}
+.card h3{font-size:19px}
+.card p{color:#667085;line-height:1.8}
+.tag{color:#e33449;font-weight:bold}
+.ad{background:#e9edf3;border:1px dashed #999;padding:20px;text-align:center;margin:18px 0;color:#555}
+footer{background:#101d35;color:white;text-align:center;padding:25px;margin-top:30px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">نبض <span>نينوى</span> 📰</div>
+<p>صوت نينوى.. نبض العراق</p>
+</header>
+<div class="breaking">🔴 الأخبار العاجلة | تابع أخبار نينوى والعراق</div>
+<nav id="cats">
+<button class="active" data-cat="الكل">الرئيسية</button>
+<button data-cat="نينوى">نينوى</button>
+<button data-cat="الموصل">الموصل</button>
+<button data-cat="العراق">العراق</button>
+<button data-cat="سياسة">سياسة</button>
+<button data-cat="رياضة">رياضة</button>
+<button data-cat="اقتصاد">اقتصاد</button>
+<button data-cat="عالم">العالم</button>
+</nav>
+<main>
+<input class="search" id="search" placeholder="🔍 ابحث عن خبر">
+<div class="hero">
+<h2>أهلاً بكم في نبض نينوى</h2>
+<p>منصتكم لمتابعة أخبار نينوى والموصل والعراق</p>
+</div>
+<h2>📰 آخر الأخبار</h2>
+<div class="ad">مساحة إعلانية</div>
+<div id="news">
+<div class="card" data-cat="نينوى">
+<span class="tag">نينوى</span>
+<h3>أخبار محافظة نينوى</h3>
+<p>هنا ستظهر آخر الأخبار المحلية الموثوقة.</p>
+</div>
+<div class="card" data-cat="الموصل">
+<span class="tag">الموصل</span>
+<h3>أخبار مدينة الموصل</h3>
+<p>تابع أخبار الموصل ونشاطاتها اليومية.</p>
+</div>
+<div class="card" data-cat="العراق">
+<span class="tag">العراق</span>
+<h3>أخبار العراق</h3>
+<p>أخبار العراق من مصادر موثوقة.</p>
+</div>
+</div>
+</main>
+<footer>
+<strong>نبض نينوى</strong>
+<p>صوت نينوى.. نبض العراق</p>
+جميع الحقوق محفوظة © 2026
+</footer>
+<script>
+let cat="الكل";
+const buttons=document.querySelectorAll("nav button");
+function filter(){
+let q=document.getElementById("search").value;
+document.querySelectorAll(".card").forEach(x=>{
+x.style.display=(cat==="الكل"||x.dataset.cat===cat)&&x.innerText.includes(q)?"block":"none";
+});
+}
+buttons.forEach(b=>b.onclick=()=>{
+buttons.forEach(x=>x.classList.remove("active"));
+b.classList.add("active");
+cat=b.dataset.cat;
+filter();
+});
+document.getElementById("search").oninput=filter;
+</script>
+</body>
+</html>
