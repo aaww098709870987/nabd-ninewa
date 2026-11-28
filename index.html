@@ -3,279 +3,136 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101d35">
-<title>نبض نينوى</title>
+<meta name="theme-color" content="#0b1a2f">
+<meta name="description" content="نبض نينوى — آخر أخبار نينوى والموصل والعراق على مدار الساعة: سياسة، اقتصاد، رياضة، ثقافة وعالم.">
+<title>نبض نينوى — آخر الأخبار</title>
 
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f3f5f8;color:#17243b;font-family:Tahoma,Arial}
-header{background:#101d35;color:white;padding:24px 16px}
-.logo{font-size:30px;font-weight:bold}
-.logo span{color:#ed394b}
-header p{color:#ddd}
-.breaking{background:#ed394b;color:white;padding:13px;font-weight:bold}
-nav{display:flex;gap:8px;overflow:auto;background:white;padding:12px}
-nav button{border:0;padding:11px 15px;border-radius:20px;white-space:nowrap;cursor:pointer}
-nav button.active{background:#ed394b;color:white}
-main{padding:16px;max-width:800px;margin:auto}
-.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;font-size:16px}
-.hero{background:#172c4c;color:white;padding:24px;border-radius:14px;margin:18px 0}
-.hero h2{line-height:1.7}
-.card{background:white;padding:17px;border-radius:13px;margin:14px 0;box-shadow:0 2px 8px #0000000d}
-.card h3{font-size:19px}
-.card p{color:#667085;line-height:1.8;white-space:pre-wrap}
-.card img{width:100%;max-height:350px;object-fit:cover;border-radius:10px;margin-top:10px}
-.tag{color:#e33449;font-weight:bold}
-.ad-slot{margin:18px 0;text-align:center;overflow:hidden}
-.ad-slot[hidden]{display:none}
-.ad-slot__label{display:block;font-size:11px;color:#8a94a6;margin-bottom:4px}
-.ad-slot .adsbygoogle{display:block;width:100%;min-height:100px}
-.card .ad-slot{margin:16px 0 0}
-.status{text-align:center;padding:20px;color:#667085}
-footer{background:#101d35;color:white;text-align:center;padding:25px;margin-top:30px}
-.footer-admin{margin:12px 0 0;font-size:12px}
-.footer-admin a{color:#9fb0c9;text-decoration:none}
-.footer-admin a:hover{color:#fff;text-decoration:underline}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
 </head>
 
 <body>
 
-<header>
-<div class="logo">نبض <span>نينوى</span> 📰</div>
-<p>صوت نينوى.. نبض العراق</p>
+<div class="topbar">
+  <div class="container topbar-inner">
+    <div class="topbar-meta">
+      <span id="todayDate">—</span>
+      <span class="dot"></span>
+      <span>نينوى — العراق</span>
+    </div>
+    <div class="topbar-links">
+      <a href="admin.html">دخول المدير</a>
+    </div>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="container masthead-inner">
+    <a class="brand" href="index.html" aria-label="نبض نينوى — الصفحة الرئيسية">
+      <span class="brand-mark" aria-hidden="true">ن</span>
+      <span class="brand-text">
+        <span class="brand-name">نبض نينوى</span>
+        <span class="brand-tag">صوت نينوى.. نبض العراق</span>
+      </span>
+    </a>
+
+    <form class="search-form" id="searchForm" role="search">
+      <input class="search-input" id="searchInput" type="search" placeholder="ابحث في الأخبار…" aria-label="بحث في الأخبار">
+      <button class="search-btn" type="submit">بحث</button>
+    </form>
+  </div>
 </header>
 
-<div class="breaking">🔴 الأخبار العاجلة | تابع أخبار نينوى والعراق</div>
-
-<nav id="cats">
-<button class="active" data-cat="الكل">الرئيسية</button>
-<button data-cat="نينوى">نينوى</button>
-<button data-cat="الموصل">الموصل</button>
-<button data-cat="العراق">العراق</button>
-<button data-cat="سياسة">سياسة</button>
-<button data-cat="رياضة">رياضة</button>
-<button data-cat="اقتصاد">اقتصاد</button>
-<button data-cat="عالم">العالم</button>
+<nav class="catnav" aria-label="تصنيفات الأخبار">
+  <div class="container catnav-inner" id="catNav"></div>
 </nav>
 
-<main>
-<input class="search" id="search" type="search" placeholder="🔍 ابحث عن خبر">
-
-<!-- مساحة إعلانية: أعلى الصفحة (لا تظهر إلا بعد إعداد كود AdSense صالح) -->
-<div class="ad-slot" id="ad-top" data-ad-slot="top" hidden></div>
-
-<div class="hero">
-<h2>أهلاً بكم في نبض نينوى</h2>
-<p>منصتكم لمتابعة أخبار نينوى والموصل والعراق</p>
+<div class="ticker">
+  <div class="container ticker-inner">
+    <span class="ticker-label">عاجل</span>
+    <span class="ticker-text" id="tickerText">تابعوا آخر أخبار نينوى والعراق على مدار الساعة…</span>
+  </div>
 </div>
 
-<h2>📰 آخر الأخبار</h2>
+<main class="container">
 
-<div id="news">
-<div class="status">جاري تحميل الأخبار...</div>
-</div>
+  <!-- مساحة إعلانية: أعلى الصفحة (لا تظهر إلا بعد إعداد AdSense صالح) -->
+  <div class="ad-slot" id="ad-top" hidden></div>
 
-<!-- مساحة إعلانية: أسفل الصفحة -->
-<div class="ad-slot" id="ad-bottom" data-ad-slot="bottom" hidden></div>
+  <section class="hero hidden" id="heroArea" aria-label="أبرز الأخبار"></section>
+
+  <div class="layout">
+
+    <div class="main-col">
+      <div class="section-head">
+        <h1 class="section-title" id="listTitle">آخر الأخبار</h1>
+        <span class="muted" id="newsCount"></span>
+      </div>
+
+      <div class="news-grid" id="newsGrid"></div>
+
+      <div class="empty-state hidden" id="emptyState">
+        <strong>لا توجد أخبار لعرضها</strong>
+        <span id="emptyHint">لم يُنشر أي خبر بعد، أو لا توجد نتائج مطابقة لبحثك.</span>
+      </div>
+
+      <div class="center" id="loadMoreWrap" style="margin-top:22px" hidden>
+        <button class="btn btn-ghost" id="loadMoreBtn" type="button">عرض المزيد</button>
+      </div>
+    </div>
+
+    <aside class="side-col">
+      <section class="widget">
+        <h2 class="widget-title">أحدث الأخبار</h2>
+        <ol class="rank-list" id="rankList"></ol>
+      </section>
+
+      <section class="widget">
+        <h2 class="widget-title">التصنيفات</h2>
+        <div class="cat-list" id="sideCats"></div>
+      </section>
+    </aside>
+
+  </div>
+
+  <!-- مساحة إعلانية: أسفل الصفحة -->
+  <div class="ad-slot" id="ad-bottom" hidden></div>
+
 </main>
 
-<footer>
-<strong>نبض نينوى</strong>
-<p>صوت نينوى.. نبض العراق</p>
-جميع الحقوق محفوظة © 2026
-<p class="footer-admin"><a href="admin.html">لوحة تحكم المدير</a></p>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <span class="brand-name">نبض نينوى</span>
+        <p>منصة إخبارية مستقلة تتابع أخبار نينوى والموصل والعراق على مدار الساعة، وتنقل الحدث بمهنية وحياد.</p>
+      </div>
+      <div>
+        <h2 class="footer-title">أقسام الموقع</h2>
+        <div class="footer-links" id="footerCats"></div>
+      </div>
+      <div>
+        <h2 class="footer-title">روابط</h2>
+        <div class="footer-links">
+          <a href="index.html">الرئيسية</a>
+          <a href="index.html">آخر الأخبار</a>
+          <a href="admin.html">لوحة تحكم المدير</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>جميع الحقوق محفوظة © <span id="yearNow">2026</span> نبض نينوى</span>
+      <span>صُنع بعناية في نينوى</span>
+    </div>
+  </div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/config.js"></script>
 <script src="assets/ads.js"></script>
-
-<script>
-const SUPABASE_URL = "https://cwetpbizqmcbvuufoacw.supabase.co";
-
-const SUPABASE_KEY = "sb_publishable_IOz0CKl6TWjORSsRZf86NQ_QlnH3MNl";
-
-const db = (window.supabase && typeof window.supabase.createClient === "function")
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-  : null;
-
-let cat = "الكل";
-let allNews = [];
-let adsConfig = null;
-
-/* مساحات القائمة تُرسم مرة واحدة لكل تحميل صفحة، حتى لا تتكرر طلبات الإعلان */
-const listAdsDone = { in_article: false, between: false };
-let pendingListAds = [];
-
-const newsBox = document.getElementById("news");
-const searchInput = document.getElementById("search");
-const buttons = document.querySelectorAll("nav button");
-
-function buildCard(item){
-
-  const card = document.createElement("div");
-  card.className = "card";
-
-  const tag = document.createElement("span");
-  tag.className = "tag";
-  tag.textContent = item.category || "أخبار";
-
-  const title = document.createElement("h3");
-  title.textContent = item.title || "بدون عنوان";
-
-  const content = document.createElement("p");
-  content.textContent = item.content || "";
-
-  card.appendChild(tag);
-  card.appendChild(title);
-  card.appendChild(content);
-
-  if(item.image_url && item.image_url.trim()){
-
-    const img = document.createElement("img");
-    img.src = item.image_url;
-    img.alt = item.title || "صورة الخبر";
-    img.loading = "lazy";
-
-    img.onerror = function(){
-      this.remove();
-    };
-
-    card.appendChild(img);
-  }
-
-  return card;
-}
-
-function renderNews(){
-
-  const q = searchInput.value.trim().toLowerCase();
-
-  const filtered = allNews.filter(item => {
-
-    const category = (item.category || "").trim();
-
-    const categoryMatch =
-      cat === "الكل" || category === cat;
-
-    const title = (item.title || "").toLowerCase();
-    const content = (item.content || "").toLowerCase();
-
-    const searchMatch =
-      title.includes(q) || content.includes(q);
-
-    return categoryMatch && searchMatch;
-  });
-
-  newsBox.innerHTML = "";
-  pendingListAds = [];
-
-  if(filtered.length === 0){
-    newsBox.innerHTML =
-      '<div class="status">لا توجد أخبار في هذا القسم حالياً</div>';
-    return;
-  }
-
-  const nodes = [];
-
-  filtered.forEach((item, index) => {
-
-    const card = buildCard(item);
-
-    /* داخل الخبر: داخل أول خبر معروض */
-    if(index === 0 && adsConfig && !listAdsDone.in_article){
-
-      const slot = NabdAds.createSlotElement("in_article");
-      card.appendChild(slot);
-      pendingListAds.push({ el: slot, key: "in_article" });
-      listAdsDone.in_article = true;
-    }
-
-    nodes.push(card);
-
-    /* بين الأخبار: بعد الخبر الثاني */
-    if(index === 1 && adsConfig && !listAdsDone.between){
-
-      const slot = NabdAds.createSlotElement("between");
-      nodes.push(slot);
-      pendingListAds.push({ el: slot, key: "between" });
-      listAdsDone.between = true;
-    }
-  });
-
-  nodes.forEach(node => newsBox.appendChild(node));
-
-  pendingListAds.forEach(entry => {
-    NabdAds.renderSlot(entry.el, entry.key, adsConfig);
-  });
-
-  pendingListAds = [];
-}
-
-async function loadNews(){
-
-  newsBox.innerHTML =
-    '<div class="status">جاري تحميل الأخبار...</div>';
-
-  if(!db){
-    newsBox.innerHTML =
-      '<div class="status">تعذر تحميل الأخبار. تأكد من اتصال قاعدة البيانات.</div>';
-    return;
-  }
-
-  const { data, error } = await db
-    .from("news")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if(error){
-    console.error(error);
-
-    newsBox.innerHTML =
-      '<div class="status">تعذر تحميل الأخبار. تأكد من اتصال قاعدة البيانات.</div>';
-
-    return;
-  }
-
-  allNews = data || [];
-  renderNews();
-}
-
-async function initAds(){
-
-  if(!window.NabdAds) return;
-
-  const result = await NabdAds.loadConfig(db);
-
-  adsConfig = result.config;
-
-  NabdAds.renderSlot(document.getElementById("ad-top"), "top", adsConfig);
-  NabdAds.renderSlot(document.getElementById("ad-bottom"), "bottom", adsConfig);
-
-  if(allNews.length){
-    renderNews();
-  }
-}
-
-buttons.forEach(button => {
-
-  button.addEventListener("click", () => {
-
-    buttons.forEach(b => b.classList.remove("active"));
-
-    button.classList.add("active");
-
-    cat = button.dataset.cat;
-
-    renderNews();
-  });
-});
-
-searchInput.addEventListener("input", renderNews);
-
-loadNews();
-initAds();
-</script>
+<script src="assets/site.js"></script>
 
 </body>
 </html>
