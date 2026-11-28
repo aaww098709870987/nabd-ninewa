@@ -2,7 +2,7 @@
 
 /*
  * خادم ثابت خفيف لموقع نبض نينوى — بدون أي حزم خارجية.
- * يخدم index.html و admin.html و assets فقط.
+ * يخدم index.html و article.html و admin.html وأصول assets فقط.
  */
 
 const http = require("http");
@@ -33,8 +33,11 @@ const MIME = {
 const ALLOWED = new Set([
   "/index.html",
   "/admin.html",
-  "/assets/ads.js"
+  "/article.html"
 ]);
+
+/* أصول الواجهة: أنماط، سكربتات الموقع، وصور محلية */
+const ASSET_RE = /^\/assets\/[A-Za-z0-9._-]+\.(js|css|svg|png|jpg|jpeg|webp|ico)$/;
 
 function resolveFile(urlPath) {
   let pathname;
@@ -46,7 +49,10 @@ function resolveFile(urlPath) {
 
   if (pathname === "/" || pathname === "") pathname = "/index.html";
   if (pathname === "/admin") pathname = "/admin.html";
-  if (!ALLOWED.has(pathname)) return null;
+  if (pathname === "/article") pathname = "/article.html";
+
+  const allowed = ALLOWED.has(pathname) || ASSET_RE.test(pathname);
+  if (!allowed) return null;
 
   const filePath = path.join(ROOT, pathname);
   const resolved = path.resolve(filePath);
