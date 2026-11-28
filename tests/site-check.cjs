@@ -465,7 +465,7 @@ async function main() {
     await admin.fill("#fContent", "هذا نص تجريبي يُستخدم للتحقق من عمل لوحة التحكم في بيئة اختبار معزولة.");
     await admin.setInputFiles("#fImageFile", { name: "test.png", mimeType: "image/png", buffer: PNG });
     await admin.click("#saveNewsBtn");
-    await admin.waitForSelector("#editor.hidden", { timeout: 10000 });
+    await admin.waitForSelector("#editor.hidden", { state: "attached", timeout: 10000 });
     await admin.waitForTimeout(600);
 
     const afterInsert = await admin.evaluate(() => {
@@ -491,7 +491,7 @@ async function main() {
 
     await admin.fill("#fTitle", "خبر اختباري بعد التعديل");
     await admin.click("#saveNewsBtn");
-    await admin.waitForSelector("#editor.hidden", { timeout: 10000 });
+    await admin.waitForSelector("#editor.hidden", { state: "attached", timeout: 10000 });
     await admin.waitForTimeout(600);
 
     const afterUpdate = await admin.evaluate((id) => {
