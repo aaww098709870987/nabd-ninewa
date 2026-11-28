@@ -209,7 +209,7 @@ async function openPage(browser, options) {
       check("2.8 مساحة «بين الأخبار» بعد الخبر الثاني", state.betweenAfterSecondCard, state.order);
       check("2.9 مساحة أعلى الصفحة في أول الصفحة", state.topIsFirstInMain);
       check("2.10 مساحة أسفل الصفحة في آخر الصفحة", state.bottomIsLastInMain);
-      check("2.11 ترتيب الأخبار لم يتغير", state.order.join(",") === "CARD,AD:between,CARD,CARD", state.order);
+      check("2.11 ترتيب الأخبار لم يتغير والمساحة بعد الخبر الثاني", state.order.join(",") === "CARD,CARD,AD:between,CARD", state.order);
       check("2.12 لا أخطاء JavaScript", errors.length === 0, errors);
       await context.close();
     }
@@ -219,10 +219,15 @@ async function openPage(browser, options) {
       const badSlot = await openPage(browser, { config: makeConfig({ slots: { top: { slot: "12" } } }) });
       const slotState = await badSlot.page.evaluate(() => ({
         visible: Array.from(document.querySelectorAll(".ad-slot")).filter((el) => !el.hidden).length,
+        topHidden: document.getElementById("ad-top").hidden,
         topStatus: document.getElementById("ad-top").getAttribute("data-ad-status"),
         topUnits: document.querySelectorAll("#ad-top ins.adsbygoogle").length
       }));
-      check("3.1 رقم وحدة غير صالح لا يعرض إعلاناً", slotState.visible === 0 && slotState.topUnits === 0, slotState);
+      check(
+        "3.1 رقم وحدة غير صالح يعطّل مساحته فقط ولا يعرض إعلاناً فيها",
+        slotState.topHidden && slotState.topUnits === 0 && slotState.visible === 3,
+        slotState
+      );
       check("3.2 حالة المساحة incomplete", slotState.topStatus === "incomplete", slotState.topStatus);
       await badSlot.context.close();
 
