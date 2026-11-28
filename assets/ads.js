@@ -199,30 +199,79 @@
         return { config: remoteConfig, source: "supabase", error: null };
       }
 
-      var local = readLocal();
-      if (local) {
-        return { config: normalizeConfig(local), source: "local", error: remoteError };
-      }
-
-      if (global.NABD_ADS_CONFIG) {
-        return {
-          config: normalizeConfig(global.NABD_ADS_CONFIG),
-          source: "static",
-          error: remoteError
-        };
-      }
-
-      return { config: defaultConfig(), source: "default", error: remoteError };
+      /* احتياطي: إعدادات محفوظة على خادم الموقع — تعمل دون جدول في Supabase */
+      return loadServerConfig(remoteError);
     });
   }
 
-  function saveConfig(db, config) {
+  function loadServerConfig(previousError) {
+    if (typeof global.fetch !== "function") return Promise.resolve(null);
+
+    return fetch("/api/ads", { headers: { Accept: "application/json" }, cache: "no-store" })
+      .then(function (res) {
+        if (!res || !res.ok) return null;
+        return res.json();
+      })
+      .then(function (data) {
+        if (data && data.config && typeof data.config === "object") {
+          return { config: normalizeConfig(data.config), source: "server", error: previousError || null };
+        }
+        return null;
+      })
+      .catch(function () {
+        return null;
+      })
+      .then(function (result) {
+        if (result) return result;
+
+        var local = readLocal();
+        if (local) {
+          return { config: normalizeConfig(local), source: "local", error: previousError || null };
+        }
+
+        if (global.NABD_ADS_CONFIG) {
+          return { config: normalizeConfig(global.NABD_ADS_CONFIG), source: "static", error: previousError || null };
+        }
+
+        return { config: defaultConfig(), source: "default", error: previousError || null };
+      });
+  }
+
+  function saveServerConfig(cfg, token, previousError, localOk) {
+    if (typeof global.fetch !== "function") {
+      return Promise.resolve({ ok: localOk, source: "local", error: previousError || null });
+    }
+
+    var headers = { "Content-Type": "application/json" };
+    if (token) headers.Authorization = "Bearer " + token;
+
+    return fetch("/api/ads", {
+      method: "PUT",
+      headers: headers,
+      body: JSON.stringify({ config: cfg })
+    })
+      .then(function (res) {
+        if (!res || !res.ok) {
+          return { ok: localOk, source: "local", error: previousError || { message: "server_save_failed" } };
+        }
+        return { ok: true, source: "server", error: null };
+      })
+      .catch(function (err) {
+        return { ok: localOk, source: "local", error: previousError || err };
+      });
+  }
+
+  /*
+   * الحفظ: جدول Supabase أولاً (إن وُجد)، ثم خادم الموقع، ثم نسخة المتصفح.
+   * هذا يجعل الإعلانات مشتركة بين الزوار حتى قبل تنفيذ ملف SQL.
+   */
+  function saveConfig(db, config, token) {
     var cfg = normalizeConfig(config);
     cfg.updatedAt = new Date().toISOString();
     var localOk = writeLocal(cfg);
 
     if (!db || typeof db.from !== "function") {
-      return Promise.resolve({ ok: localOk, source: "local", error: null });
+      return saveServerConfig(cfg, token, null, localOk);
     }
 
     return Promise.resolve()
@@ -234,12 +283,12 @@
       })
       .then(function (res) {
         if (res && res.error) {
-          return { ok: false, source: "local", error: res.error };
+          return saveServerConfig(cfg, token, res.error, localOk);
         }
         return { ok: true, source: "supabase", error: null };
       })
       .catch(function (err) {
-        return { ok: false, source: "local", error: err };
+        return saveServerConfig(cfg, token, err, localOk);
       });
   }
 

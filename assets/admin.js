@@ -41,6 +41,7 @@
     loginEmail: $("loginEmail"),
     loginPassword: $("loginPassword"),
     loginBtn: $("loginBtn"),
+    signupBtn: $("signupBtn"),
     loginMsg: $("loginMsg"),
     userEmail: $("userEmail"),
     logoutBtn: $("logoutBtn"),
@@ -225,6 +226,55 @@
     } finally {
       state.busy = false;
       setBusy(dom.loginBtn, false);
+    }
+  }
+
+  async function handleSignup() {
+    if (state.busy) return;
+
+    var email = dom.loginEmail.value.trim();
+    var password = dom.loginPassword.value;
+
+    setMsg(dom.loginMsg, null, "");
+    if (!email || !password) {
+      setMsg(dom.loginMsg, "error", "اكتب البريد الإلكتروني وكلمة المرور أولاً، ثم اضغط «إنشاء حساب المدير».");
+      return;
+    }
+    if (password.length < 8) {
+      setMsg(dom.loginMsg, "error", "كلمة المرور يجب أن تكون 8 أحرف على الأقل.");
+      return;
+    }
+    if (!db || !db.auth.signUp) {
+      setMsg(dom.loginMsg, "error", "تعذر تهيئة الاتصال بـ Supabase. أعد تحميل الصفحة ثم حاول مرة أخرى.");
+      return;
+    }
+
+    state.busy = true;
+    setBusy(dom.signupBtn, true, "جارٍ الإنشاء…");
+
+    try {
+      var res = await db.auth.signUp({ email: email, password: password });
+      if (res.error) throw res.error;
+
+      if (res.data && res.data.session) {
+        dom.loginPassword.value = "";
+        showAdmin(res.data.user);
+        setTab("news");
+        await loadNews();
+        toast("تم إنشاء حساب المدير وتسجيل الدخول.", "success");
+        return;
+      }
+
+      setMsg(
+        dom.loginMsg,
+        "info",
+        "تم إنشاء الحساب. إذا كان تأكيد البريد مفعّلاً في Supabase، افتح رسالة التأكيد ثم سجّل الدخول من هنا."
+      );
+    } catch (err) {
+      setMsg(dom.loginMsg, "error", describeError(err, "تعذر إنشاء حساب المدير."));
+    } finally {
+      state.busy = false;
+      setBusy(dom.signupBtn, false);
     }
   }
 
@@ -451,6 +501,46 @@
     }
   }
 
+  function fileToBase64(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        resolve(String(reader.result || "").replace(/^data:[^,]*,/, ""));
+      };
+      reader.onerror = function () {
+        reject(new Error("تعذر قراءة ملف الصورة."));
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /* رفع احتياطي إلى خادم الموقع — يعمل حتى قبل إنشاء حاوية Supabase */
+  async function uploadToServer(file) {
+    var token = state.session && state.session.access_token;
+    if (!token) return "";
+
+    var data = await fileToBase64(file);
+    var res = await fetch("/api/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ name: file.name, type: file.type || "image/jpeg", data: data })
+    });
+
+    if (!res.ok) {
+      var message = "";
+      try {
+        var body = await res.json();
+        message = body && body.error ? body.error : "";
+      } catch (err) {
+        message = "";
+      }
+      throw new Error(message || "تعذر رفع الصورة إلى الخادم.");
+    }
+
+    var out = await res.json();
+    return (out && out.url) || "";
+  }
+
   async function uploadImage(file) {
     if (!file) return "";
     if (!/^image\//.test(file.type)) throw new Error("الملف المختار ليس صورة.");
@@ -459,15 +549,27 @@
     var ext = (String(file.name).split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "jpg";
     var path = "news/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "." + ext;
 
-    var up = await db.storage.from(BUCKET).upload(path, file, {
-      cacheControl: "31536000",
-      upsert: false,
-      contentType: file.type || "image/jpeg"
-    });
-    if (up.error) throw up.error;
+    var bucketError = null;
+    if (db) {
+      try {
+        var up = await db.storage.from(BUCKET).upload(path, file, {
+          cacheControl: "31536000",
+          upsert: false,
+          contentType: file.type || "image/jpeg"
+        });
+        if (up.error) throw up.error;
 
-    var pub = db.storage.from(BUCKET).getPublicUrl(path);
-    return (pub && pub.data && pub.data.publicUrl) || "";
+        var pub = db.storage.from(BUCKET).getPublicUrl(path);
+        var publicUrl = (pub && pub.data && pub.data.publicUrl) || "";
+        if (publicUrl) return publicUrl;
+      } catch (err) {
+        bucketError = err;
+      }
+    }
+
+    var serverUrl = await uploadToServer(file);
+    if (serverUrl) return serverUrl;
+    throw bucketError || new Error("تعذر رفع الصورة.");
   }
 
   async function handleSave(event) {
@@ -753,9 +855,9 @@
 
     setBusy(dom.adsSaveBtn, true, "جارٍ الحفظ…");
     try {
-      var res = await Ads.saveConfig(db, cfg);
-      if (!res.ok || res.source !== "supabase") {
-        setMsg(dom.adsMsg, "warning", "لم تُحفظ الإعدادات في Supabase: " + describeError(res.error, "تحقق من تنفيذ ملف supabase/setup.sql وصلاحيات الجلسة.") + " حُفظت نسخة في هذا المتصفح فقط.");
+      var res = await Ads.saveConfig(db, cfg, state.session && state.session.access_token);
+      if (!res.ok || (res.source !== "supabase" && res.source !== "server")) {
+        setMsg(dom.adsMsg, "warning", "تعذر حفظ الإعدادات على الخادم: " + describeError(res.error, "تحقق من صلاحيات الجلسة.") + " حُفظت نسخة في هذا المتصفح فقط.");
         return;
       }
       state.adsConfig = Ads.normalizeConfig(cfg);
@@ -789,8 +891,8 @@
     if (!db) return;
     setBusy(dom.adsHideAllBtn, true, "جارٍ الإخفاء…");
     try {
-      var res = await Ads.saveConfig(db, cfg);
-      if (res.ok && res.source === "supabase") {
+      var res = await Ads.saveConfig(db, cfg, state.session && state.session.access_token);
+      if (res.ok && (res.source === "supabase" || res.source === "server")) {
         state.adsConfig = Ads.normalizeConfig(cfg);
         toast("تم إخفاء جميع المساحات مؤقتاً.", "success");
       } else {
@@ -845,6 +947,7 @@
     dom.closeEditorBtn.addEventListener("click", closeEditor);
     dom.cancelEditBtn.addEventListener("click", closeEditor);
     dom.newsForm.addEventListener("submit", handleSave);
+    if (dom.signupBtn) dom.signupBtn.addEventListener("click", handleSignup);
     dom.newsSearch.addEventListener("input", renderNews);
 
     dom.fImageUrl.addEventListener("input", updatePreview);
