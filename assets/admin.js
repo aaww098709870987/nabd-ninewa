@@ -887,6 +887,11 @@
       if (event.target && event.target.getAttribute("data-field")) updateAdsStatuses();
     });
 
+    /* تحديث فوري لشارة الحالة أثناء الكتابة (رقم الوحدة، معرّف الناشر) */
+    dom.adsSlots.addEventListener("input", function (event) {
+      if (event.target && event.target.getAttribute("data-field")) updateAdsStatuses();
+    });
+
     dom.adsSlots.addEventListener("click", function (event) {
       var applyBtn = event.target.closest ? event.target.closest("[data-apply-paste]") : null;
       if (!applyBtn) return;
