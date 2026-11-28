@@ -679,6 +679,7 @@ table.table{width:100%;border-collapse:collapse;font-size:14px;min-width:680px;b
 
 /* ---------- مفاتيح التبديل ---------- */
 .switch-row{
+  position:relative;
   display:flex;
   align-items:center;
   gap:10px;
@@ -687,11 +688,18 @@ table.table{width:100%;border-collapse:collapse;font-size:14px;min-width:680px;b
   cursor:pointer;
   user-select:none;
 }
+/* مربّع الاختيار يغطي مفتاح التبديل: قابل للنقر ولوحة المفاتيح وليس مجرد زينة */
 .switch-row input[type="checkbox"]{
   position:absolute;
+  inset-inline-start:0;
+  top:50%;
+  transform:translateY(-50%);
+  width:42px;
+  height:24px;
+  margin:0;
   opacity:0;
-  width:0;
-  height:0;
+  cursor:pointer;
+  z-index:1;
 }
 .switch-track{
   position:relative;
