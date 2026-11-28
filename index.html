@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -27,9 +26,16 @@ main{padding:16px;max-width:800px;margin:auto}
 .card p{color:#667085;line-height:1.8;white-space:pre-wrap}
 .card img{width:100%;max-height:350px;object-fit:cover;border-radius:10px;margin-top:10px}
 .tag{color:#e33449;font-weight:bold}
-.ad{background:#e9edf3;border:1px dashed #999;padding:20px;text-align:center;margin:18px 0;color:#555}
+.ad-slot{margin:18px 0;text-align:center;overflow:hidden}
+.ad-slot[hidden]{display:none}
+.ad-slot__label{display:block;font-size:11px;color:#8a94a6;margin-bottom:4px}
+.ad-slot .adsbygoogle{display:block;width:100%;min-height:100px}
+.card .ad-slot{margin:16px 0 0}
 .status{text-align:center;padding:20px;color:#667085}
 footer{background:#101d35;color:white;text-align:center;padding:25px;margin-top:30px}
+.footer-admin{margin:12px 0 0;font-size:12px}
+.footer-admin a{color:#9fb0c9;text-decoration:none}
+.footer-admin a:hover{color:#fff;text-decoration:underline}
 </style>
 </head>
 
@@ -56,43 +62,90 @@ footer{background:#101d35;color:white;text-align:center;padding:25px;margin-top:
 <main>
 <input class="search" id="search" type="search" placeholder="🔍 ابحث عن خبر">
 
+<!-- مساحة إعلانية: أعلى الصفحة (لا تظهر إلا بعد إعداد كود AdSense صالح) -->
+<div class="ad-slot" id="ad-top" data-ad-slot="top" hidden></div>
+
 <div class="hero">
 <h2>أهلاً بكم في نبض نينوى</h2>
 <p>منصتكم لمتابعة أخبار نينوى والموصل والعراق</p>
 </div>
 
 <h2>📰 آخر الأخبار</h2>
-<div class="ad">مساحة إعلانية</div>
 
 <div id="news">
 <div class="status">جاري تحميل الأخبار...</div>
 </div>
+
+<!-- مساحة إعلانية: أسفل الصفحة -->
+<div class="ad-slot" id="ad-bottom" data-ad-slot="bottom" hidden></div>
 </main>
 
 <footer>
 <strong>نبض نينوى</strong>
 <p>صوت نينوى.. نبض العراق</p>
 جميع الحقوق محفوظة © 2026
+<p class="footer-admin"><a href="admin.html">لوحة تحكم المدير</a></p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/ads.js"></script>
 
 <script>
 const SUPABASE_URL = "https://cwetpbizqmcbvuufoacw.supabase.co";
 
 const SUPABASE_KEY = "sb_publishable_IOz0CKl6TWjORSsRZf86NQ_QlnH3MNl";
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const db = (window.supabase && typeof window.supabase.createClient === "function")
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
 
 let cat = "الكل";
 let allNews = [];
+let adsConfig = null;
+
+/* مساحات القائمة تُرسم مرة واحدة لكل تحميل صفحة، حتى لا تتكرر طلبات الإعلان */
+const listAdsDone = { in_article: false, between: false };
+let pendingListAds = [];
 
 const newsBox = document.getElementById("news");
 const searchInput = document.getElementById("search");
 const buttons = document.querySelectorAll("nav button");
+
+function buildCard(item){
+
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const tag = document.createElement("span");
+  tag.className = "tag";
+  tag.textContent = item.category || "أخبار";
+
+  const title = document.createElement("h3");
+  title.textContent = item.title || "بدون عنوان";
+
+  const content = document.createElement("p");
+  content.textContent = item.content || "";
+
+  card.appendChild(tag);
+  card.appendChild(title);
+  card.appendChild(content);
+
+  if(item.image_url && item.image_url.trim()){
+
+    const img = document.createElement("img");
+    img.src = item.image_url;
+    img.alt = item.title || "صورة الخبر";
+    img.loading = "lazy";
+
+    img.onerror = function(){
+      this.remove();
+    };
+
+    card.appendChild(img);
+  }
+
+  return card;
+}
 
 function renderNews(){
 
@@ -115,6 +168,7 @@ function renderNews(){
   });
 
   newsBox.innerHTML = "";
+  pendingListAds = [];
 
   if(filtered.length === 0){
     newsBox.innerHTML =
@@ -122,47 +176,52 @@ function renderNews(){
     return;
   }
 
-  filtered.forEach(item => {
+  const nodes = [];
 
-    const card = document.createElement("div");
-    card.className = "card";
+  filtered.forEach((item, index) => {
 
-    const tag = document.createElement("span");
-    tag.className = "tag";
-    tag.textContent = item.category || "أخبار";
+    const card = buildCard(item);
 
-    const title = document.createElement("h3");
-    title.textContent = item.title || "بدون عنوان";
+    /* داخل الخبر: داخل أول خبر معروض */
+    if(index === 0 && adsConfig && !listAdsDone.in_article){
 
-    const content = document.createElement("p");
-    content.textContent = item.content || "";
-
-    card.appendChild(tag);
-    card.appendChild(title);
-    card.appendChild(content);
-
-    if(item.image_url && item.image_url.trim()){
-
-      const img = document.createElement("img");
-      img.src = item.image_url;
-      img.alt = item.title || "صورة الخبر";
-      img.loading = "lazy";
-
-      img.onerror = function(){
-        this.remove();
-      };
-
-      card.appendChild(img);
+      const slot = NabdAds.createSlotElement("in_article");
+      card.appendChild(slot);
+      pendingListAds.push({ el: slot, key: "in_article" });
+      listAdsDone.in_article = true;
     }
 
-    newsBox.appendChild(card);
+    nodes.push(card);
+
+    /* بين الأخبار: بعد الخبر الثاني */
+    if(index === 1 && adsConfig && !listAdsDone.between){
+
+      const slot = NabdAds.createSlotElement("between");
+      nodes.push(slot);
+      pendingListAds.push({ el: slot, key: "between" });
+      listAdsDone.between = true;
+    }
   });
+
+  nodes.forEach(node => newsBox.appendChild(node));
+
+  pendingListAds.forEach(entry => {
+    NabdAds.renderSlot(entry.el, entry.key, adsConfig);
+  });
+
+  pendingListAds = [];
 }
 
 async function loadNews(){
 
   newsBox.innerHTML =
     '<div class="status">جاري تحميل الأخبار...</div>';
+
+  if(!db){
+    newsBox.innerHTML =
+      '<div class="status">تعذر تحميل الأخبار. تأكد من اتصال قاعدة البيانات.</div>';
+    return;
+  }
 
   const { data, error } = await db
     .from("news")
@@ -182,6 +241,22 @@ async function loadNews(){
   renderNews();
 }
 
+async function initAds(){
+
+  if(!window.NabdAds) return;
+
+  const result = await NabdAds.loadConfig(db);
+
+  adsConfig = result.config;
+
+  NabdAds.renderSlot(document.getElementById("ad-top"), "top", adsConfig);
+  NabdAds.renderSlot(document.getElementById("ad-bottom"), "bottom", adsConfig);
+
+  if(allNews.length){
+    renderNews();
+  }
+}
+
 buttons.forEach(button => {
 
   button.addEventListener("click", () => {
@@ -199,6 +274,7 @@ buttons.forEach(button => {
 searchInput.addEventListener("input", renderNews);
 
 loadNews();
+initAds();
 </script>
 
 </body>
