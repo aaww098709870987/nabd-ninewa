@@ -32,7 +32,7 @@ const NEWS = [
     id: "1",
     title: "افتتاح مشروع ماء الموصل بعد إعادة تأهيله",
     content: "أعلنت الجهات المحلية في نينوى افتتاح مشروع ماء الموصل بعد أشهر من إعادة التأهيل.\nالمشروع يخدم أكثر من مئة ألف مواطن في الجانب الأيمن من المدينة.\nويأتي ضمن خطة إعادة بناء البنية التحتية.",
-    category: "محلي",
+    category: "نينوى",
     image_url: "https://images.example.com/mosul-water.jpg",
     created_at: "2026-11-27T09:00:00.000Z"
   },
@@ -64,7 +64,7 @@ const NEWS = [
     id: "5",
     title: "جهود محلية لإعادة تأهيل الحدائق العامة",
     content: "تواصل الفرق البلدية أعمال إعادة تأهيل الحدائق العامة في أحياء نينوى.",
-    category: "محلي",
+    category: "نينوى",
     image_url: "",
     created_at: "2026-11-23T12:45:00.000Z"
   }
@@ -461,7 +461,7 @@ async function main() {
     check("المحرّر: يفتح لإضافة خبر جديد", (await text(admin, "#editorTitle")).indexOf("جديد") > -1);
 
     await admin.fill("#fTitle", "خبر اختباري جديد من لوحة التحكم");
-    await admin.selectOption("#fCategory", "محلي");
+    await admin.selectOption("#fCategory", "نينوى");
     await admin.fill("#fContent", "هذا نص تجريبي يُستخدم للتحقق من عمل لوحة التحكم في بيئة اختبار معزولة.");
     await admin.setInputFiles("#fImageFile", { name: "test.png", mimeType: "image/png", buffer: PNG });
     await admin.click("#saveNewsBtn");
