@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#101d35">
+<title>لوحة تحكم المدير — نبض نينوى</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f8;color:#17243b;font-family:Tahoma,Arial}
+a{color:#1c4f9c}
+.topbar{background:#101d35;color:#fff;padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{font-size:20px;font-weight:bold}
+.brand span{color:#ed394b}
+.topbar-actions{display:flex;gap:12px;align-items:center;font-size:14px;flex-wrap:wrap}
+.topbar-actions a{color:#dbe4f0;text-decoration:none}
+.topbar-actions a:hover{color:#fff;text-decoration:underline}
+.topbar-actions button{background:#ed394b;color:#fff;padding:8px 14px;font-size:14px}
+.wrap{max-width:1020px;margin:0 auto;padding:18px}
+.panel{background:#fff;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 2px 8px #0000000d}
+h1{font-size:24px;margin:0 0 6px}
+h2{font-size:18px;margin:0 0 8px}
+.muted{color:#667085}
+.small{font-size:13px}
+label{display:block;font-weight:bold;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d5dbe5;border-radius:9px;font-size:15px;font-family:inherit;background:#fff;color:#17243b}
+input:focus,select:focus,textarea:focus{outline:2px solid #c7d7fe;border-color:#7aa2e8}
+button{border:0;border-radius:9px;padding:11px 16px;font-size:15px;font-weight:bold;cursor:pointer;background:#ed394b;color:#fff;font-family:inherit}
+button.ghost{background:#eef1f6;color:#17243b}
+button.danger{background:#7a1f2b}
+button:disabled{opacity:.6;cursor:not-allowed}
+.msg{margin-top:10px;font-size:14px;line-height:1.8}
+.msg[data-type="error"]{color:#b42318}
+.msg[data-type="ok"]{color:#067647}
+.msg[data-type="warn"]{color:#b54708}
+.banner{border-radius:11px;padding:13px 15px;margin:14px 0;font-size:14px;line-height:1.9;border:1px solid}
+.banner.info{background:#eef4ff;border-color:#c7d7fe;color:#1c3f94}
+.banner.warn{background:#fffaeb;border-color:#fedf89;color:#7a4b06}
+.banner.ok{background:#ecfdf3;border-color:#abefc6;color:#05603a}
+.banner.error{background:#fef3f2;border-color:#fecdca;color:#912018}
+.layout{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start}
+.side{background:#fff;border-radius:14px;padding:16px;position:sticky;top:16px}
+.side-title{font-weight:bold;margin-bottom:10px;color:#667085;font-size:13px}
+.side-link{display:block;padding:10px 12px;border-radius:9px;text-decoration:none;color:#17243b;font-weight:bold;background:#edf0f6}
+.side-note{font-size:12px;color:#8a94a6;margin-top:12px;line-height:1.9}
+.slot-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.slot-head h2{margin:0 0 4px}
+.badge{font-size:12px;font-weight:bold;padding:5px 10px;border-radius:20px;background:#eef1f6;color:#475467;white-space:nowrap}
+.badge--ready{background:#ecfdf3;color:#067647}
+.badge--paused{background:#fffaeb;color:#b54708}
+.badge--incomplete{background:#fef3f2;color:#b42318}
+.switches{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+.switch{display:flex;align-items:center;gap:8px;font-weight:normal;margin:0;background:#f7f9fc;padding:9px 12px;border-radius:9px;border:1px solid #e6ebf3}
+.switch input{width:auto;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.preview{margin-top:14px;border-top:1px dashed #d5dbe5;padding-top:12px}
+.preview-tag{font-size:12px;color:#8a94a6;font-weight:bold}
+.preview-box{margin-top:6px;border:2px dashed #c3ccda;border-radius:10px;padding:16px;text-align:center;color:#667085;font-size:13px;line-height:1.9;background:#fafbfd}
+.preview-box--ready{border-color:#abefc6;background:#f6fef9;color:#05603a}
+.preview-box--incomplete{border-color:#fecdca;background:#fffbfa;color:#b42318}
+.savebar{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;padding:14px;border-radius:14px;box-shadow:0 -2px 12px #0000001a;margin-top:18px;z-index:5}
+.help{margin-top:16px}
+.help summary{cursor:pointer;font-weight:bold;color:#1c4f9c}
+.help ol{margin:10px 18px 0;padding:0;line-height:2.1}
+code{background:#eef1f6;padding:1px 5px;border-radius:5px;font-size:13px;direction:ltr;display:inline-block}
+.login-panel{max-width:520px;margin:28px auto}
+hr{border:0;border-top:1px dashed #d5dbe5;margin:16px 0}
+@media(max-width:760px){
+  .layout{grid-template-columns:1fr}
+  .side{position:static}
+  .wrap{padding:12px}
+  h1{font-size:21px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+  <div class="brand">نبض <span>نينوى</span> — لوحة تحكم المدير</div>
+  <div class="topbar-actions">
+    <a href="index.html">عرض الموقع</a>
+    <span id="userEmail" class="small"></span>
+    <button type="button" id="logoutBtn" hidden>خروج</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- تسجيل الدخول -->
+  <section id="loginView" class="panel login-panel">
+    <h1>تسجيل دخول المدير</h1>
+    <p class="muted small">
+      الدخول متاح لحسابات المدير المنشأة في مشروع Supabase الخاص بك فقط.
+      لا توجد كلمة مرور مخزّنة داخل ملفات الموقع.
+    </p>
+
+    <form id="loginForm" autocomplete="on">
+      <label for="loginEmail">البريد الإلكتروني</label>
+      <input id="loginEmail" type="email" required autocomplete="username" dir="ltr" placeholder="admin@example.com">
+
+      <label for="loginPassword">كلمة المرور</label>
+      <input id="loginPassword" type="password" required autocomplete="current-password" dir="ltr">
+
+      <div style="margin-top:14px">
+        <button type="submit" id="loginBtn">دخول</button>
+      </div>
+    </form>
+
+    <div id="loginMsg" class="msg" role="status" aria-live="polite"></div>
+
+    <details class="help">
+      <summary>كيف أنشئ حساب المدير؟ (مجاناً بالكامل)</summary>
+      <ol>
+        <li>افتح مشروعك في <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">Supabase</a>.</li>
+        <li>من القائمة الجانبية اختر <strong>Authentication</strong> ثم <strong>Users</strong>.</li>
+        <li>اضغط <strong>Add user</strong> ← <strong>Create new user</strong>، وأدخل بريدك وكلمة مرور قوية.</li>
+        <li>ارجع إلى هذه الصفحة وسجّل الدخول بنفس البريد وكلمة المرور.</li>
+      </ol>
+      <p class="muted small">
+        إن ظهرت رسالة أن جدول الإعدادات غير موجود، نفّذ ملف
+        <code>supabase/ads-setup.sql</code> من محرر SQL في Supabase مرة واحدة.
+      </p>
+    </details>
+  </section>
+
+  <!-- لوحة التحكم -->
+  <div id="adminView" hidden>
+
+    <div class="layout">
+
+      <aside class="side">
+        <div class="side-title">لوحة التحكم</div>
+        <a class="side-link active" href="#ads">إدارة الإعلانات</a>
+        <div class="side-note">
+          إدارة الأخبار تتم من جدول <code>news</code> في Supabase، ولم يُغيّر أي شيء فيه.
+        </div>
+      </aside>
+
+      <section class="content">
+
+        <div class="page-head">
+          <h1>إدارة الإعلانات</h1>
+          <p class="muted small">تحكم بمساحات Google AdSense الأربع في موقع نبض نينوى: التشغيل، الإيقاف، والإخفاء المؤقت.</p>
+        </div>
+
+        <div id="storageBanner" class="banner" hidden></div>
+
+        <div class="panel">
+          <h2>معرّف ناشر AdSense</h2>
+          <label for="clientInput">Publisher ID</label>
+          <input id="clientInput" dir="ltr" autocomplete="off" spellcheck="false" placeholder="ca-pub-0000000000000000">
+          <p class="muted small">
+            يظهر في حساب AdSense بعد موافقة Google. يبدأ بـ <code>ca-pub-</code> ويتكوّن من 16 رقماً.
+          </p>
+          <div id="clientMsg" class="msg"></div>
+        </div>
+
+        <div class="banner info">
+          لن يظهر أي إعلان للزوار قبل إدخال معرّف ناشر ورقم وحدة إعلان صالحين من حساب AdSense المعتمد.
+          المساحات غير المكتملة أو المتوقفة أو المخفية لا تُعرض إطلاقاً، ولا يوجد أي إعلان تجريبي يظهر كإعلان حقيقي.
+        </div>
+
+        <div id="slots"></div>
+
+        <div class="savebar">
+          <button type="button" id="saveBtn">حفظ الإعدادات</button>
+          <button type="button" id="hideAllBtn" class="danger">إخفاء جميع الإعلانات الآن</button>
+          <span id="saveMsg" class="msg"></span>
+        </div>
+
+        <p class="muted small" id="lastSaved"></p>
+
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/ads.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  var SUPABASE_URL = "https://cwetpbizqmcbvuufoacw.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_IOz0CKl6TWjORSsRZf86NQ_QlnH3MNl";
+
+  var db = null;
+  try {
+    if (window.supabase && typeof window.supabase.createClient === "function") {
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    }
+  } catch (err) {
+    db = null;
+  }
+
+  var NabdAds = window.NabdAds;
+
+  var loginView = document.getElementById("loginView");
+  var adminView = document.getElementById("adminView");
+  var loginForm = document.getElementById("loginForm");
+  var loginEmail = document.getElementById("loginEmail");
+  var loginPassword = document.getElementById("loginPassword");
+  var loginBtn = document.getElementById("loginBtn");
+  var loginMsg = document.getElementById("loginMsg");
+  var logoutBtn = document.getElementById("logoutBtn");
+  var userEmail = document.getElementById("userEmail");
+
+  var clientInput = document.getElementById("clientInput");
+  var clientMsg = document.getElementById("clientMsg");
+  var slotsBox = document.getElementById("slots");
+  var saveBtn = document.getElementById("saveBtn");
+  var hideAllBtn = document.getElementById("hideAllBtn");
+  var saveMsg = document.getElementById("saveMsg");
+  var storageBanner = document.getElementById("storageBanner");
+  var lastSaved = document.getElementById("lastSaved");
+
+  var config = NabdAds ? NabdAds.defaultConfig() : null;
+  var cards = {};
+
+  function setMsg(el, text, type) {
+    if (!el) return;
+    el.textContent = text || "";
+    if (type) {
+      el.setAttribute("data-type", type);
+    } else {
+      el.removeAttribute("data-type");
+    }
+  }
+
+  function describeError(error) {
+    if (!error) return "";
+    var code = error.code || "";
+    var message = error.message || "";
+
+    if (code === "42P01") {
+      return "جدول ad_settings غير موجود في Supabase بعد. نفّذ ملف supabase/ads-setup.sql من محرر SQL في Supabase.";
+    }
+    if (code === "42501" || code === "401" || /permission denied|row-level security/i.test(message)) {
+      return "لا تملك صلاحية الكتابة. تأكد من تسجيل الدخول بحساب المدير ومن سياسات RLS في ملف ads-setup.sql.";
+    }
+    return message || String(error);
+  }
+
+  function toLocalInput(iso) {
+    if (!iso) return "";
+    var date = new Date(iso);
+    if (isNaN(date.getTime())) return "";
+    function pad(n) { return String(n).length < 2 ? "0" + n : String(n); }
+    return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate()) +
+      "T" + pad(date.getHours()) + ":" + pad(date.getMinutes());
+  }
+
+  function fromLocalInput(value) {
+    if (!value) return null;
+    var date = new Date(value);
+    if (isNaN(date.getTime())) return null;
+    return date.toISOString();
+  }
+
+  function updateStorageBanner(source, error) {
+    storageBanner.hidden = false;
+    storageBanner.className = "banner";
+
+    if (source === "supabase") {
+      storageBanner.classList.add("ok");
+      storageBanner.textContent = "الإعدادات محفوظة في Supabase وتظهر لجميع زوار الموقع.";
+      return;
+    }
+
+    if (source === "default" && !error) {
+      storageBanner.classList.add("info");
+      storageBanner.textContent = "لم تُحفظ إعدادات إعلانات بعد. جميع المساحات متوقفة حالياً.";
+      return;
+    }
+
+    storageBanner.classList.add("warn");
+    storageBanner.textContent =
+      "الإعدادات محفوظة في هذا المتصفح فقط، ولن يراها زوار الموقع. " +
+      "لنشرها للجميع نفّذ ملف supabase/ads-setup.sql في مشروع Supabase المجاني الخاص بك " +
+      "(ينشئ جدولاً جديداً فقط ولا يمس أي بيانات موجودة).";
+    if (error) {
+      storageBanner.textContent += " التفاصيل: " + describeError(error);
+    }
+  }
+
+  function renderLastSaved() {
+    if (!config || !config.updatedAt) {
+      lastSaved.textContent = "لم تُحفظ إعدادات بعد.";
+      return;
+    }
+    var date = new Date(config.updatedAt);
+    lastSaved.textContent = "آخر حفظ: " +
+      (isNaN(date.getTime()) ? config.updatedAt : date.toLocaleString("ar"));
+  }
+
+  function statusLabel(status) {
+    if (status === "ready") return "جاهزة للنشر";
+    if (status === "paused") return "مخفية مؤقتاً";
+    if (status === "incomplete") return "بيانات ناقصة";
+    return "متوقفة";
+  }
+
+  function refreshCard(key) {
+    var refs = cards[key];
+    if (!refs) return;
+
+    var status = NabdAds.slotStatus(config, key);
+    var slot = config.slots[key];
+
+    refs.badge.textContent = statusLabel(status);
+    refs.badge.className = "badge badge--" + status;
+
+    refs.previewBox.className = "preview-box preview-box--" + status;
+
+    if (status === "ready") {
+      refs.previewBox.textContent =
+        "سيظهر هنا إعلان AdSense حقيقي بمقاس متجاوب (" + (slot.format || "auto") + ") لجميع الزوار.";
+    } else if (status === "incomplete") {
+      refs.previewBox.textContent =
+        "المساحة مفعّلة لكن بيانات AdSense غير مكتملة، لذلك لن يظهر أي إعلان للزوار.";
+    } else if (status === "paused") {
+      var until = slot.pausedUntil ? new Date(slot.pausedUntil) : null;
+      refs.previewBox.textContent = "المساحة مخفية مؤقتاً" +
+        (until && !isNaN(until.getTime()) ? " حتى " + until.toLocaleString("ar") + " وستعود تلقائياً" : "") +
+        "، ولن يظهر أي إعلان في هذا الموضع.";
+    } else {
+      refs.previewBox.textContent = "المساحة متوقفة، ولن يظهر أي إعلان في هذا الموضع.";
+    }
+  }
+
+  function syncCard(key) {
+    var refs = cards[key];
+    if (!refs || !config) return;
+
+    var slot = config.slots[key];
+    slot.enabled = refs.enabled.checked;
+    slot.paused = refs.paused.checked;
+    slot.slot = refs.slot.value.trim();
+    slot.format = refs.format.value;
+    slot.pausedUntil = fromLocalInput(refs.pausedUntil.value);
+
+    refreshCard(key);
+  }
+
+  function syncAll() {
+    if (!config) return;
+    config.client = NabdAds.normalizeClient(clientInput.value);
+    clientInput.value = config.client;
+    NabdAds.SLOT_KEYS.forEach(function (key) {
+      if (cards[key]) {
+        cards[key].enabled.checked = config.slots[key].enabled;
+        cards[key].paused.checked = config.slots[key].paused;
+        cards[key].slot.value = config.slots[key].slot;
+        cards[key].format.value = config.slots[key].format;
+        cards[key].pausedUntil.value = toLocalInput(config.slots[key].pausedUntil);
+        refreshCard(key);
+      }
+    });
+  }
+
+  function buildCard(key) {
+    var card = document.createElement("section");
+    card.className = "panel slot-card";
+    card.setAttribute("data-key", key);
+
+    card.innerHTML =
+      '<div class="slot-head">' +
+        '<div>' +
+          '<h2>' + NabdAds.SLOT_LABELS[key] + '</h2>' +
+          '<p class="muted small">' + NabdAds.SLOT_HINTS[key] + '</p>' +
+        '</div>' +
+        '<span class="badge" data-badge></span>' +
+      '</div>' +
+      '<div class="switches">' +
+        '<label class="switch"><input type="checkbox" data-field="enabled"><span>تشغيل المساحة</span></label>' +
+        '<label class="switch"><input type="checkbox" data-field="paused"><span>إخفاء مؤقتاً</span></label>' +
+      '</div>' +
+      '<div class="grid">' +
+        '<div>' +
+          '<label>رقم وحدة الإعلان (data-ad-slot)</label>' +
+          '<input data-field="slot" dir="ltr" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="1234567890">' +
+        '</div>' +
+        '<div>' +
+          '<label>مقاس الإعلان</label>' +
+          '<select data-field="format">' +
+            '<option value="auto">تلقائي (متجاوب)</option>' +
+            '<option value="horizontal">أفقي</option>' +
+            '<option value="rectangle">مستطيل</option>' +
+            '<option value="vertical">عمودي</option>' +
+          '</select>' +
+        '</div>' +
+        '<div>' +
+          '<label>استئناف تلقائي بعد (اختياري)</label>' +
+          '<input data-field="pausedUntil" type="datetime-local">' +
+        '</div>' +
+      '</div>' +
+      '<label>الصق كود إعلان AdSense لملء الحقول تلقائياً</label>' +
+      '<textarea data-field="paste" dir="ltr" rows="3" spellcheck="false" placeholder="&lt;ins class=&quot;adsbygoogle&quot; data-ad-client=&quot;ca-pub-...&quot; data-ad-slot=&quot;...&quot;&gt;&lt;/ins&gt;"></textarea>' +
+      '<div style="margin-top:10px"><button type="button" class="ghost" data-action="parse">استخراج البيانات من الكود</button></div>' +
+      '<div class="preview">' +
+        '<span class="preview-tag">معاينة فقط — لا تظهر للزوار</span>' +
+        '<div class="preview-box" data-preview></div>' +
+      '</div>' +
+      '<div class="msg" data-msg></div>';
+
+    slotsBox.appendChild(card);
+
+    var refs = {
+      card: card,
+      enabled: card.querySelector('[data-field="enabled"]'),
+      paused: card.querySelector('[data-field="paused"]'),
+      slot: card.querySelector('[data-field="slot"]'),
+      format: card.querySelector('[data-field="format"]'),
+      pausedUntil: card.querySelector('[data-field="pausedUntil"]'),
+      paste: card.querySelector('[data-field="paste"]'),
+      badge: card.querySelector("[data-badge]"),
+      previewBox: card.querySelector("[data-preview]"),
+      msg: card.querySelector("[data-msg]"),
+      parse: card.querySelector('[data-action="parse"]')
+    };
+
+    cards[key] = refs;
+
+    refs.enabled.addEventListener("change", function () { syncCard(key); });
+    refs.paused.addEventListener("change", function () { syncCard(key); });
+    refs.slot.addEventListener("input", function () { syncCard(key); });
+    refs.format.addEventListener("change", function () { syncCard(key); });
+    refs.pausedUntil.addEventListener("change", function () { syncCard(key); });
+
+    refs.parse.addEventListener("click", function () {
+      var parsed = NabdAds.parseAdSenseCode(refs.paste.value);
+      var found = false;
+
+      if (parsed.client) {
+        clientInput.value = parsed.client;
+        config.client = parsed.client;
+        updateClientHint();
+        found = true;
+      }
+      if (parsed.slot) {
+        refs.slot.value = parsed.slot;
+        config.slots[key].slot = parsed.slot;
+        found = true;
+      }
+      if (parsed.format) {
+        refs.format.value = parsed.format;
+        config.slots[key].format = parsed.format;
+      }
+
+      setMsg(refs.msg, found
+        ? "تم استخراج البيانات من الكود. راجع الحقول ثم اضغط حفظ الإعدادات."
+        : "لم يتم العثور على معرّف ناشر أو رقم وحدة إعلان في الكود.", found ? "ok" : "warn");
+
+      NabdAds.SLOT_KEYS.forEach(refreshCard);
+    });
+
+    refs.enabled.checked = config.slots[key].enabled;
+    refs.paused.checked = config.slots[key].paused;
+    refs.slot.value = config.slots[key].slot;
+    refs.format.value = config.slots[key].format;
+    refs.pausedUntil.value = toLocalInput(config.slots[key].pausedUntil);
+
+    refreshCard(key);
+  }
+
+  function renderSlotCards() {
+    slotsBox.innerHTML = "";
+    cards = {};
+    NabdAds.SLOT_KEYS.forEach(buildCard);
+  }
+
+  function renderAll() {
+    if (!config) return;
+    clientInput.value = config.client || "";
+    updateClientHint();
+    renderSlotCards();
+    renderLastSaved();
+  }
+
+  function updateClientHint() {
+    var value = clientInput.value.trim();
+    if (!value) {
+      setMsg(clientMsg, "", "");
+      return;
+    }
+    if (NabdAds.isValidClient(value)) {
+      setMsg(clientMsg, "معرّف الناشر صحيح الشكل. تأكد من مطابقته لحساب AdSense المعتمد.", "ok");
+    } else {
+      setMsg(clientMsg, "معرّف الناشر غير صالح: يجب أن يبدأ بـ ca-pub- ويتكوّن من 16 رقماً.", "error");
+    }
+  }
+
+  function collectProblems() {
+    var problems = [];
+    var clientValid = NabdAds.isValidClient(config.client);
+
+    NabdAds.SLOT_KEYS.forEach(function (key) {
+      var slot = config.slots[key];
+      if (!slot.enabled) return;
+      if (NabdAds.isPausedNow(slot)) return;
+
+      var label = "«" + NabdAds.SLOT_LABELS[key] + "»";
+      if (!clientValid) {
+        problems.push(label + ": معرّف الناشر غير صالح أو فارغ.");
+      }
+      if (!NabdAds.isValidSlotId(slot.slot)) {
+        problems.push(label + ": رقم وحدة الإعلان غير صالح أو فارغ.");
+      }
+    });
+
+    return problems;
+  }
+
+  async function persist(messageOk) {
+    saveBtn.disabled = true;
+    var result = await NabdAds.saveConfig(db, config);
+    saveBtn.disabled = false;
+
+    if (result.ok && result.source === "supabase") {
+      setMsg(saveMsg, messageOk || "تم حفظ الإعدادات ونشرها لجميع الزوار.", "ok");
+    } else if (result.ok) {
+      setMsg(saveMsg, "تم الحفظ في هذا المتصفح فقط. لنشرها لكل الزوار نفّذ ملف supabase/ads-setup.sql.", "warn");
+    } else {
+      setMsg(saveMsg, "تعذر النشر إلى Supabase، وتم الحفظ في هذا المتصفح فقط. " + describeError(result.error), "error");
+    }
+
+    updateStorageBanner(result.ok ? result.source : "local", result.error);
+    renderLastSaved();
+  }
+
+  async function enterAdmin() {
+    if (!db) return;
+
+    var res = await db.auth.getSession();
+    if (!res || !res.data || !res.data.session) {
+      showLogin();
+      return;
+    }
+
+    var session = res.data.session;
+    userEmail.textContent = session.user && session.user.email ? session.user.email : "";
+
+    loginView.hidden = true;
+    adminView.hidden = false;
+    logoutBtn.hidden = false;
+
+    var loaded = await NabdAds.loadConfig(db);
+    config = loaded.config;
+    renderAll();
+    updateStorageBanner(loaded.source, loaded.error);
+  }
+
+  function showLogin() {
+    adminView.hidden = true;
+    loginView.hidden = false;
+    logoutBtn.hidden = true;
+    userEmail.textContent = "";
+  }
+
+  function translateAuthError(error) {
+    var message = error && error.message ? error.message : "";
+    if (/invalid login credentials/i.test(message)) {
+      return "بيانات الدخول غير صحيحة. تأكد من إنشاء حساب المدير في Supabase ← Authentication ← Users.";
+    }
+    if (/email not confirmed/i.test(message)) {
+      return "البريد الإلكتروني غير مؤكّد. أكّده من صفحة Users في Supabase أو أنشئ المستخدم مع تأكيد تلقائي.";
+    }
+    if (/failed to fetch|network/i.test(message)) {
+      return "تعذر الاتصال بـ Supabase. تحقق من اتصال الإنترنت ثم أعد المحاولة.";
+    }
+    return message || "تعذر تسجيل الدخول.";
+  }
+
+  loginForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    if (!db) {
+      setMsg(loginMsg, "تعذر تحميل مكتبة Supabase. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.", "error");
+      return;
+    }
+
+    loginBtn.disabled = true;
+    setMsg(loginMsg, "جارٍ التحقق...", "");
+
+    var result = await db.auth.signInWithPassword({
+      email: loginEmail.value.trim(),
+      password: loginPassword.value
+    });
+
+    loginBtn.disabled = false;
+
+    if (result.error) {
+      setMsg(loginMsg, translateAuthError(result.error), "error");
+      return;
+    }
+
+    loginPassword.value = "";
+    setMsg(loginMsg, "", "");
+    await enterAdmin();
+  });
+
+  logoutBtn.addEventListener("click", async function () {
+    if (db) {
+      await db.auth.signOut();
+    }
+    showLogin();
+  });
+
+  clientInput.addEventListener("input", function () {
+    config.client = NabdAds.normalizeClient(clientInput.value);
+    updateClientHint();
+    NabdAds.SLOT_KEYS.forEach(refreshCard);
+  });
+
+  clientInput.addEventListener("blur", function () {
+    config.client = NabdAds.normalizeClient(clientInput.value);
+    clientInput.value = config.client;
+    updateClientHint();
+    NabdAds.SLOT_KEYS.forEach(refreshCard);
+  });
+
+  saveBtn.addEventListener("click", async function () {
+    syncAll();
+
+    var problems = collectProblems();
+    if (problems.length) {
+      setMsg(saveMsg, "لم يتم الحفظ: " + problems.join(" "), "error");
+      return;
+    }
+
+    await persist();
+  });
+
+  hideAllBtn.addEventListener("click", async function () {
+    if (!window.confirm("سيتم إيقاف جميع مساحات الإعلانات فوراً وإخفاؤها عن الزوار. متابعة؟")) {
+      return;
+    }
+
+    syncAll();
+
+    NabdAds.SLOT_KEYS.forEach(function (key) {
+      config.slots[key].enabled = false;
+      config.slots[key].paused = false;
+      config.slots[key].pausedUntil = null;
+    });
+
+    renderAll();
+    await persist("تم إيقاف جميع مساحات الإعلانات وحفظ الإعدادات.");
+  });
+
+  async function init() {
+    if (!NabdAds) {
+      setMsg(loginMsg, "تعذر تحميل محرّك الإعلانات (assets/ads.js). أعد تحميل الصفحة.", "error");
+      return;
+    }
+
+    if (!db) {
+      setMsg(loginMsg, "تعذر تحميل مكتبة Supabase. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.", "error");
+      loginBtn.disabled = true;
+      return;
+    }
+
+    try {
+      var res = await db.auth.getSession();
+      if (res && res.data && res.data.session) {
+        await enterAdmin();
+      } else {
+        showLogin();
+      }
+
+      db.auth.onAuthStateChange(function (event, session) {
+        if (event === "SIGNED_OUT" || !session) {
+          showLogin();
+        }
+      });
+    } catch (err) {
+      showLogin();
+      setMsg(loginMsg, "تعذر الاتصال بـ Supabase. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.", "error");
+    }
+  }
+
+  init();
+})();
+</script>
+
+</body>
+</html>
