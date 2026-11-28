@@ -5,7 +5,7 @@ RUN echo "os-refresh 2026-11-28" && apk upgrade --no-cache
 WORKDIR /app
 
 COPY package.json server.js ./
-COPY index.html admin.html ./
+COPY index.html article.html admin.html ./
 COPY assets ./assets
 
 ENV NODE_ENV=production
