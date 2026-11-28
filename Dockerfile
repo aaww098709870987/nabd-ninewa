@@ -1,0 +1,18 @@
+FROM node:26-alpine
+
+RUN echo "os-refresh 2026-11-28" && apk upgrade --no-cache
+
+WORKDIR /app
+
+COPY package.json server.js ./
+COPY index.html admin.html ./
+COPY assets ./assets
+
+ENV NODE_ENV=production
+ENV PORT=3000
+
+EXPOSE 3000
+
+USER node
+
+CMD ["node", "server.js"]

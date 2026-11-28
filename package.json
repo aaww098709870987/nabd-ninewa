@@ -1,0 +1,13 @@
+{
+  "name": "nabd-ninewa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "موقع نبض نينوى الإخباري مع نظام إعلانات AdSense",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
