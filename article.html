@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1a2f">
+<meta name="description" content="نبض نينوى — تفاصيل الخبر">
+<title>الخبر — نبض نينوى</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+
+<body>
+
+<div class="topbar">
+  <div class="container topbar-inner">
+    <div class="topbar-meta">
+      <span id="todayDate">—</span>
+      <span class="dot"></span>
+      <span>نينوى — العراق</span>
+    </div>
+    <div class="topbar-links">
+      <a href="admin.html">دخول المدير</a>
+    </div>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="container masthead-inner">
+    <a class="brand" href="index.html" aria-label="نبض نينوى — الصفحة الرئيسية">
+      <span class="brand-mark" aria-hidden="true">ن</span>
+      <span class="brand-text">
+        <span class="brand-name">نبض نينوى</span>
+        <span class="brand-tag">صوت نينوى.. نبض العراق</span>
+      </span>
+    </a>
+
+    <form class="search-form" id="searchForm" role="search">
+      <input class="search-input" id="searchInput" type="search" placeholder="ابحث في الأخبار…" aria-label="بحث في الأخبار">
+      <button class="search-btn" type="submit">بحث</button>
+    </form>
+  </div>
+</header>
+
+<main class="container">
+
+  <div class="ad-slot" id="ad-top" hidden></div>
+
+  <article class="article-wrap" id="articleWrap">
+    <div class="breadcrumb"><a href="index.html">الرئيسية</a><span>/</span><span>جارٍ التحميل…</span></div>
+    <h1 class="article-title">جارٍ تحميل الخبر…</h1>
+  </article>
+
+  <section id="relatedSection" class="hidden" style="margin-top:26px">
+    <div class="section-head">
+      <h2 class="section-title">أخبار ذات صلة</h2>
+    </div>
+    <div class="related-grid" id="relatedGrid"></div>
+  </section>
+
+  <div class="ad-slot" id="ad-bottom" hidden></div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>جميع الحقوق محفوظة © <span id="yearNow">2026</span> نبض نينوى</span>
+      <span><a href="index.html">العودة إلى الصفحة الرئيسية</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/config.js"></script>
+<script src="assets/ads.js"></script>
+<script src="assets/article.js"></script>
+
+</body>
+</html>
