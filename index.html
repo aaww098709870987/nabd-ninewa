@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101d35">
 <title>نبض نينوى</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f5f8;color:#17243b;font-family:Tahoma,Arial}
@@ -15,26 +16,32 @@ header{background:#101d35;color:white;padding:24px 16px}
 header p{color:#ddd}
 .breaking{background:#ed394b;color:white;padding:13px;font-weight:bold}
 nav{display:flex;gap:8px;overflow:auto;background:white;padding:12px}
-nav button{border:0;padding:11px 15px;border-radius:20px;white-space:nowrap}
+nav button{border:0;padding:11px 15px;border-radius:20px;white-space:nowrap;cursor:pointer}
 nav button.active{background:#ed394b;color:white}
 main{padding:16px;max-width:800px;margin:auto}
 .search{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;font-size:16px}
 .hero{background:#172c4c;color:white;padding:24px;border-radius:14px;margin:18px 0}
 .hero h2{line-height:1.7}
-.card{background:white;padding:17px;border-radius:13px;margin:14px 0}
+.card{background:white;padding:17px;border-radius:13px;margin:14px 0;box-shadow:0 2px 8px #0000000d}
 .card h3{font-size:19px}
-.card p{color:#667085;line-height:1.8}
+.card p{color:#667085;line-height:1.8;white-space:pre-wrap}
+.card img{width:100%;max-height:350px;object-fit:cover;border-radius:10px;margin-top:10px}
 .tag{color:#e33449;font-weight:bold}
 .ad{background:#e9edf3;border:1px dashed #999;padding:20px;text-align:center;margin:18px 0;color:#555}
+.status{text-align:center;padding:20px;color:#667085}
 footer{background:#101d35;color:white;text-align:center;padding:25px;margin-top:30px}
 </style>
 </head>
+
 <body>
+
 <header>
 <div class="logo">نبض <span>نينوى</span> 📰</div>
 <p>صوت نينوى.. نبض العراق</p>
 </header>
+
 <div class="breaking">🔴 الأخبار العاجلة | تابع أخبار نينوى والعراق</div>
+
 <nav id="cats">
 <button class="active" data-cat="الكل">الرئيسية</button>
 <button data-cat="نينوى">نينوى</button>
@@ -45,53 +52,154 @@ footer{background:#101d35;color:white;text-align:center;padding:25px;margin-top:
 <button data-cat="اقتصاد">اقتصاد</button>
 <button data-cat="عالم">العالم</button>
 </nav>
+
 <main>
-<input class="search" id="search" placeholder="🔍 ابحث عن خبر">
+<input class="search" id="search" type="search" placeholder="🔍 ابحث عن خبر">
+
 <div class="hero">
 <h2>أهلاً بكم في نبض نينوى</h2>
 <p>منصتكم لمتابعة أخبار نينوى والموصل والعراق</p>
 </div>
+
 <h2>📰 آخر الأخبار</h2>
 <div class="ad">مساحة إعلانية</div>
+
 <div id="news">
-<div class="card" data-cat="نينوى">
-<span class="tag">نينوى</span>
-<h3>أخبار محافظة نينوى</h3>
-<p>هنا ستظهر آخر الأخبار المحلية الموثوقة.</p>
-</div>
-<div class="card" data-cat="الموصل">
-<span class="tag">الموصل</span>
-<h3>أخبار مدينة الموصل</h3>
-<p>تابع أخبار الموصل ونشاطاتها اليومية.</p>
-</div>
-<div class="card" data-cat="العراق">
-<span class="tag">العراق</span>
-<h3>أخبار العراق</h3>
-<p>أخبار العراق من مصادر موثوقة.</p>
-</div>
+<div class="status">جاري تحميل الأخبار...</div>
 </div>
 </main>
+
 <footer>
 <strong>نبض نينوى</strong>
 <p>صوت نينوى.. نبض العراق</p>
 جميع الحقوق محفوظة © 2026
 </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-let cat="الكل";
-const buttons=document.querySelectorAll("nav button");
-function filter(){
-let q=document.getElementById("search").value;
-document.querySelectorAll(".card").forEach(x=>{
-x.style.display=(cat==="الكل"||x.dataset.cat===cat)&&x.innerText.includes(q)?"block":"none";
-});
+const SUPABASE_URL = "https://cwetpbizqmcbvuufoacw.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_IOz0CKl6TWjORSsRZf86NQ_QlnH3MNl";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let cat = "الكل";
+let allNews = [];
+
+const newsBox = document.getElementById("news");
+const searchInput = document.getElementById("search");
+const buttons = document.querySelectorAll("nav button");
+
+function renderNews(){
+
+  const q = searchInput.value.trim().toLowerCase();
+
+  const filtered = allNews.filter(item => {
+
+    const category = (item.category || "").trim();
+
+    const categoryMatch =
+      cat === "الكل" || category === cat;
+
+    const title = (item.title || "").toLowerCase();
+    const content = (item.content || "").toLowerCase();
+
+    const searchMatch =
+      title.includes(q) || content.includes(q);
+
+    return categoryMatch && searchMatch;
+  });
+
+  newsBox.innerHTML = "";
+
+  if(filtered.length === 0){
+    newsBox.innerHTML =
+      '<div class="status">لا توجد أخبار في هذا القسم حالياً</div>';
+    return;
+  }
+
+  filtered.forEach(item => {
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = item.category || "أخبار";
+
+    const title = document.createElement("h3");
+    title.textContent = item.title || "بدون عنوان";
+
+    const content = document.createElement("p");
+    content.textContent = item.content || "";
+
+    card.appendChild(tag);
+    card.appendChild(title);
+    card.appendChild(content);
+
+    if(item.image_url && item.image_url.trim()){
+
+      const img = document.createElement("img");
+      img.src = item.image_url;
+      img.alt = item.title || "صورة الخبر";
+      img.loading = "lazy";
+
+      img.onerror = function(){
+        this.remove();
+      };
+
+      card.appendChild(img);
+    }
+
+    newsBox.appendChild(card);
+  });
 }
-buttons.forEach(b=>b.onclick=()=>{
-buttons.forEach(x=>x.classList.remove("active"));
-b.classList.add("active");
-cat=b.dataset.cat;
-filter();
+
+async function loadNews(){
+
+  newsBox.innerHTML =
+    '<div class="status">جاري تحميل الأخبار...</div>';
+
+  const { data, error } = await db
+    .from("news")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if(error){
+    console.error(error);
+
+    newsBox.innerHTML =
+      '<div class="status">تعذر تحميل الأخبار. تأكد من اتصال قاعدة البيانات.</div>';
+
+    return;
+  }
+
+  allNews = data || [];
+  renderNews();
+}
+
+buttons.forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    buttons.forEach(b => b.classList.remove("active"));
+
+    button.classList.add("active");
+
+    cat = button.dataset.cat;
+
+    renderNews();
+  });
 });
-document.getElementById("search").oninput=filter;
+
+searchInput.addEventListener("input", renderNews);
+
+loadNews();
 </script>
+
 </body>
 </html>
